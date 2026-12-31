@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>وِردي اليومي</title>
+<meta name="claude:search" content="متابع يومي للعبادات: صلوات الفرائض والصدقة وقراءة القرآن وعدّادات الأذكار والدعاء. يحفظ التقدّم ويبدأ من جديد كل يوم.">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#12302c;--mute:#5d756f;--line:#d3e0dc;--green:#0f6b57;--gold:#b58a2a;box-sizing:border-box;color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1d1b;--card:#132a27;--ink:#e8f1ee;--mute:#96b0a9;--line:#24423d;--green:#43b598;--gold:#e0b858;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1d1b;--card:#132a27;--ink:#e8f1ee;--mute:#96b0a9;--line:#24423d;--green:#43b598;--gold:#e0b858;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.7 Tajawal,Tahoma,sans-serif}
+main{max-width:620px;margin:auto;padding:20px 16px 40px}
+h1,h2{font-family:Amiri,serif;line-height:1.5}
+h1{font-size:2.2rem}
+h2{font-size:1.45rem;margin:28px 0 8px;color:var(--green)}
+header{text-align:center}
+p{color:var(--mute)}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row label{flex:1;display:flex;gap:12px;align-items:center;cursor:pointer}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--green);flex:none}
+a{color:var(--green);font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dh{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.dh h3{font:700 1.1rem/1.6 Amiri,serif;min-height:3.4em;display:grid;place-items:center}
+.ring{width:104px;height:104px;border-radius:50%;border:0;padding:8px;cursor:pointer;background:conic-gradient(var(--gold) var(--p),var(--line) 0);touch-action:manipulation;user-select:none}
+.ring span{display:grid;place-content:center;height:100%;border-radius:50%;background:var(--card);color:var(--ink);font:700 1.9rem/1.2 Tajawal,sans-serif}
+.ring small{font-size:.75rem;color:var(--mute);font-weight:400}
+.ring:active{transform:scale(.95)}
+.done{border-color:var(--gold);border-width:2px}
+#c-baq{grid-column:1/-1}
+.mini{background:none;border:0;color:var(--mute);font:inherit;font-size:.85rem;cursor:pointer;padding:4px 8px;text-decoration:underline}
+textarea{width:100%;min-height:90px;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>وِردي اليومي</h1>
+<p id="date"></p>
+<div class="bar"><i id="bar"></i></div>
+<p id="sum" aria-live="polite"></p>
+<p id="streak"></p>
+</header>
+<h2>صلاة الفرائض</h2><div class="list" id="fard"></div>
+<h2>الصدقة</h2><div class="list" id="sadaqa"></div>
+<h2>القرآن</h2><div class="list" id="quran"></div>
+<h2>الأذكار</h2><div class="grid" id="dhikr"></div>
+<h2>الدعاء</h2><div class="list" id="dua"></div>
+<textarea id="note" aria-label="دعواتي" placeholder="اكتب دعواتك هنا…"></textarea>
+<div style="text-align:center"><button class="mini" id="reset">ابدأ اليوم من جديد</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), ar=n=>n.toLocaleString('ar-EG');
+const checks={fard:[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']],
+sadaqa:[['s','صدقة اليوم']],
+quran:[['kursi','آية الكرسي','2/255'],['baqara','آخر سورة البقرة','2/285-286'],['yasin','سورة يس','36'],['dukhan','سورة الدخان','44'],['waqia','سورة الواقعة','56'],['mulk','سورة الملك','67'],['jinn','سورة الجن','72']],
+dua:[['d','دعوت ربنا']]};
+const dhikr=[['ist','أستغفر الله',100],['salah','اللهم صلِّ على سيدنا محمد',100],['baq','سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر، ولا حول ولا قوة إلا بالله',33]];
+const total=Object.values(checks).flat().length+dhikr.length;
+const day=(off=0)=>{const d=new Date();d.setDate(d.getDate()-off);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+let data={days:{},full:{},note:''}, today=day();
+try{data=Object.assign(data,JSON.parse(localStorage.getItem('wird')))}catch(e){}
+const st=()=>data.days[today]||(data.days[today]={});
+function save(){try{localStorage.setItem('wird',JSON.stringify(data))}catch(e){}}
+for(const [g,items] of Object.entries(checks))
+ $(g).innerHTML=items.map(([k,n,l])=>`<div class="row"><label><input type="checkbox" data-k="${k}">${n}</label>${l?`<a href="https://quran.com/${l}" target="_blank" rel="noopener">اقرأ</a>`:''}</div>`).join('');
+$('dhikr').innerHTML=dhikr.map(([k,n])=>`<div class="dh" id="c-${k}"><h3>${n}</h3><button class="ring" data-d="${k}" aria-label="عدّ ${n}"><span></span></button><br><button class="mini" data-z="${k}">صفّر</button></div>`).join('');
+function render(){
+ const s=st();let done=0;
+ document.querySelectorAll('[data-k]').forEach(c=>{c.checked=!!s[c.dataset.k];if(c.checked)done++});
+ for(const [k,,m] of dhikr){const v=s[k]||0,el=$('c-'+k),b=el.querySelector('.ring');
+  b.style.setProperty('--p',v/m*100+'%');
+  b.firstChild.innerHTML=`${v>=m?'✓':ar(v)}<small>من ${ar(m)}</small>`;
+  el.classList.toggle('done',v>=m);if(v>=m)done++}
+ data.full[today]=done===total;
+ $('bar').style.width=done/total*100+'%';
+ $('sum').textContent=done===total?'أتممت وردك اليوم، تقبّل الله منك':`أنجزت ${ar(done)} من ${ar(total)}`;
+ let n=0;for(let i=data.full[today]?0:1;data.full[day(i)];i++)n++;
+ $('streak').textContent=`أيام متتالية مكتملة: ${ar(n)}`;
+ $('date').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+function roll(){if(today!==day()){today=day();render()}}
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){const c=e.target.checked;roll();st()[k]=c;save();render()}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;roll();const s=st();
+ if(b.dataset.d){const k=b.dataset.d,m=dhikr.find(x=>x[0]===k)[2];if((s[k]||0)<m){s[k]=(s[k]||0)+1;navigator.vibrate&&navigator.vibrate(s[k]===m?200:15)}}
+ else if(b.dataset.z)s[b.dataset.z]=0;
+ else if(b.id==='reset'){if(b.dataset.sure){data.days[today]={};delete b.dataset.sure;b.textContent='ابدأ اليوم من جديد'}else{b.dataset.sure=1;b.textContent='اضغط مرة أخرى للتأكيد';return}}
+ save();render()});
+$('note').value=data.note;
+$('note').oninput=e=>{data.note=e.target.value;save()};
+document.addEventListener('visibilitychange',roll);
+render();
+</script>
+</body>
+</html>
